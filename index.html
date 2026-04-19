@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Биохимия — тест</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    html, body, #root { margin: 0; width: 100%; min-height: 100%; }
+    body {
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: #08080f;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    ::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    button { font-family: inherit; }
+    input::placeholder { color: #c0c0d8; }
+    @keyframes slideIn  { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes slideOut { from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(-10px)} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes popUp    { from{opacity:0;transform:scale(.93) translateY(5px)} to{opacity:1;transform:scale(1) translateY(0)} }
+    @keyframes resultIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes startIn  { from{opacity:0;transform:translateY(20px) scale(.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+    @keyframes glowPulse { 0%,100%{opacity:.4} 50%{opacity:.8} }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const QUESTIONS = [
+      { id:1,  type:"single", question:"Какая система регуляции относится к третьему иерархическому уровню?", options:["ЦНС","Эндокринная система","Внутриклеточные изменения метаболизма","Иммунная система"], correct:[2] },
+      { id:2,  type:"single", question:"Почему гормон в крови может действовать только на определённые клетки?", options:["Потому что он попадает только в нужные органы","Потому что все клетки имеют одинаковые рецепторы","Потому что только клетки-мишени имеют специфические рецепторы","Потому что гормон всегда действует только локально"], correct:[2] },
+      { id:3,  type:"single", question:"Какой из перечисленных гормонов относится к стероидным?", options:["Инсулин","Кортизол","Глюкагон","Окситоцин"], correct:[1] },
+      { id:4,  type:"single", question:"Какой механизм наиболее характерен для действия пептидных гормонов?", options:["Проникновение в ядро и прямое связывание с ДНК","Связывание с мембранными рецепторами и запуск вторичных посредников","Прямое разрушение ферментов","Поглощение гормона клеткой без рецептора"], correct:[1] },
+      { id:5,  type:"single", question:"Что происходит после связывания гормона с G-белок-связанным рецептором, активирующим аденилатциклазу?", options:["Снижается уровень цАМФ","Увеличивается уровень цАМФ","Увеличивается синтез ДНК","Блокируется фосфорилирование белков"], correct:[1] },
+      { id:6,  type:"single", question:"Какой гормон активирует фосфолипазу C через мембранный рецептор?", options:["Адреналин через α-рецепторы","Глюкагон","Тиреотропин","Кортизол"], correct:[0] },
+      { id:7,  type:"single", question:"Какой вторичный посредник высвобождает ионы Ca²⁺ из эндоплазматического ретикулума?", options:["цГМФ","ИФ₃","ДАГ","АМФ"], correct:[1] },
+      { id:8,  type:"single", question:"Почему стероидные гормоны обычно действуют медленнее, чем пептидные?", options:["Они не связываются с рецепторами","Они действуют только через ионные каналы","Они изменяют транскрипцию и синтез белков","Они быстро разрушаются в цитоплазме"], correct:[2] },
+      { id:9,  type:"single", question:"Какой из вариантов лучше всего описывает отрицательную обратную связь в гормональной регуляции?", options:["Гормон усиливает собственную секрецию без ограничений","Конечный продукт подавляет образование гормона","Гормон действует только на соседние клетки","Рецепторы всегда становятся более чувствительными"], correct:[1] },
+      { id:10, type:"single", question:"Какой гормон гипоталамуса ингибирует секрецию пролактина?", options:["Тиреолиберин","Гонадолиберин","Дофамин","Соматолиберин"], correct:[2] },
+      { id:11, type:"single", question:"Что является основной функцией соматостатина?", options:["Стимуляция секреции инсулина и глюкагона","Торможение секреторных процессов","Усиление лактации","Стимуляция синтеза тиреоидных гормонов"], correct:[1] },
+      { id:12, type:"single", question:"Какой гормон передней доли гипофиза стимулирует синтез и секрецию йодтиронинов?", options:["АКТГ","ТТГ","ЛГ","ПРЛ"], correct:[1] },
+      { id:13, type:"single", question:"Какой эффект является наиболее типичным для гормона роста?", options:["Немедленное снижение гликемии за счёт прямой активации глюкозного транспорта во всех тканях","Стимуляция роста тканей через ИФР-1","Угнетение синтеза белка в мышцах","Уменьшение числа клеток в органах"], correct:[1] },
+      { id:14, type:"single", question:"Что происходит при связывании вазопрессина с V2-рецепторами?", options:["Сокращаются сосуды","Увеличивается реабсорбция воды в почечных канальцах","Подавляется синтез цАМФ","Уменьшается образование аквапоринов"], correct:[1] },
+      { id:15, type:"single", question:"Какой признак наиболее характерен для рецепторов стероидных гормонов?", options:["Они расположены только на мембране клетки","Они всегда активируют G-белки","Они связываются с ДНК и регулируют транскрипцию","Они не имеют участков связывания с гормоном"], correct:[2] },
+    ];
+
+    function getPhrase(score) {
+      if (score >= 90) return "Ты знаешь биохимию лучше, чем поджелудочная знает своё дело. Это тревожно для остальных 💀";
+      if (score >= 84) return "Твои нейроны работают. Жаль, что у пациентов этого не проверяют до операции 🩺";
+      if (score >= 78) return "Почти хорошо. Соматостатин уже тормозит твою гордость — и правильно делает ☠️";
+      if (score >= 72) return "Средний результат. Именно такие врачи потом говорят «ну, бывает» 💊";
+      if (score >= 66) return "Гормоны стресса зашкаливают — видимо, ты сам это чувствуешь. И не зря 🫀";
+      return "Кортизол у тебя в норме, потому что ты уже ничего не боишься. Включая провальный тест 🪦";
+    }
+
+    const DARK = {
+      bg:"#0b0b13", card:"#14141f", cardHover:"#1a1a28", border:"#20202e",
+      borderSoft:"#1c1c28", text:"#ededf8", sub:"#686890", subStr:"#686890",
+      muted:"#34344a", accent:"#6b5cc8", accentSoft:"rgba(107,92,200,.12)",
+      accentBright:"#7d6eda", green:"#26b070", greenSoft:"rgba(38,176,112,.11)",
+      greenBorder:"rgba(38,176,112,.30)", red:"#cf3e3e", redSoft:"rgba(207,62,62,.10)",
+      redBorder:"rgba(207,62,62,.28)", track:"#1a1a26", progressBg:"#1e1e2c",
+    };
+    const LIGHT = {
+      bg:"#f1f1f9", card:"#ffffff", cardHover:"#f8f8ff", border:"#e0e0ee",
+      borderSoft:"#eaeaf6", text:"#0b0b1e", sub:"#7878a8", subStr:"#7878a8",
+      muted:"#c0c0d8", accent:"#5646bc", accentSoft:"rgba(86,70,188,.09)",
+      accentBright:"#6456cc", green:"#18a868", greenSoft:"rgba(24,168,104,.09)",
+      greenBorder:"rgba(24,168,104,.26)", red:"#c43030", redSoft:"rgba(196,48,48,.08)",
+      redBorder:"rgba(196,48,48,.24)", track:"#e8e8f4", progressBg:"#e4e4f0",
+    };
+
+    const Check = ({c="#fff", s=13}) => (
+      <svg width={s} height={s} viewBox="0 0 13 13" fill="none">
+        <path d="M2 6.5L5.2 9.8L11 3" stroke={c} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
+    );
+    const Arrow = ({c}) => (
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2.5 7H11.5M8 3.5L11.5 7L8 10.5" stroke={c} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
+    );
+    const Sun = ({c}) => (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="2.8" stroke={c} strokeWidth="1.5"/>
+        <path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3" stroke={c} strokeWidth="1.5" strokeLinecap="round"/>
+      </svg>
+    );
+    const Moon = ({c}) => (
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <path d="M11.5 9A5.5 5.5 0 016 3.5a5.5 5.5 0 100 8 5.5 5.5 0 005.5-2.5z" stroke={c} strokeWidth="1.5" strokeLinecap="round"/>
+      </svg>
+    );
+    const Repeat = ({c}) => (
+      <svg width="17" height="17" viewBox="0 0 17 17" fill="none">
+        <path d="M1.5 5.5h10a4 4 0 010 8H5M1.5 5.5L4 3M1.5 5.5L4 8" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
+    );
+    const FlaskIcon = ({c}) => (
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M10 4v8L5 20a3 3 0 002.8 4h12.4A3 3 0 0023 20l-5-8V4" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M8.5 4h11" stroke={c} strokeWidth="1.6" strokeLinecap="round"/>
+        <circle cx="11" cy="18" r="1.2" fill={c} opacity=".6"/>
+        <circle cx="16" cy="20" r="0.9" fill={c} opacity=".4"/>
+      </svg>
+    );
+
+    function App() {
+      const [dark, setDark] = useState(true);
+      const [screen, setScreen] = useState("start");
+      const [cur, setCur] = useState(0);
+      const [score, setScore] = useState(60);
+      const [sel, setSel] = useState([]);
+      const [animPhase, setAnimPhase] = useState("in");
+      const [userName, setUserName] = useState("");
+
+      const t = dark ? DARK : LIGHT;
+      const q = QUESTIONS[cur];
+      const total = QUESTIONS.length;
+      const progressPct = (cur / total) * 100;
+      const slideAnim = animPhase === "in"
+        ? "slideIn .24s cubic-bezier(.4,0,.2,1)"
+        : "slideOut .20s cubic-bezier(.4,0,.2,1)";
+
+      const toggle = (i) => {
+        if (q.type === "single") {
+          setSel([i]);
+          return;
+        }
+        setSel(prev => prev.includes(i) ? prev.filter(x => x !== i) : [...prev, i]);
+      };
+
+      const advance = () => {
+        if (!sel.length) return;
+        const isCorrect =
+          sel.length === q.correct.length &&
+          sel.every(s => q.correct.includes(s));
+        const newScore = isCorrect ? score + 2 : score;
+
+        setAnimPhase("out");
+        setTimeout(() => {
+          setScore(newScore);
+          if (cur === total - 1) {
+            setScreen("finished");
+          } else {
+            setCur(c => c + 1);
+            setSel([]);
+            setAnimPhase("in");
+          }
+        }, 210);
+      };
+
+      const restart = () => {
+        setCur(0);
+        setScore(60);
+        setSel([]);
+        setAnimPhase("in");
+        setUserName("");
+        setScreen("start");
+      };
+
+      const optBg = (i) => sel.includes(i) ? t.accentSoft : t.card;
+      const optBorder = (i) => sel.includes(i) ? t.accent + "90" : t.border;
+
+      return (
+        <>
+          <style>{`
+            * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+            button { outline:none; font-family:inherit; cursor:pointer; }
+            input::placeholder { color: ${dark ? "#34344a" : "#c0c0d8"}; }
+          `}</style>
+
+          <div style={{
+            display:"flex", justifyContent:"center", alignItems:"center",
+            minHeight:"100vh", padding:"32px 0",
+            background: dark
+              ? "radial-gradient(ellipse at 30% 10%, #130d38 0%, #08080f 60%)"
+              : "radial-gradient(ellipse at 30% 10%, #cbc6ee 0%, #e4e4f2 60%)",
+            fontFamily:"'SF Pro Display',-apple-system,'Helvetica Neue',sans-serif",
+            userSelect:"none",
+          }}>
+            <div style={{
+              position:"relative",
+              width:390, minHeight:844,
+              background:t.bg,
+              borderRadius:52,
+              overflow:"hidden",
+              display:"flex", flexDirection:"column",
+              boxShadow: dark
+                ? "0 80px 160px rgba(0,0,0,.96), inset 0 1px 0 rgba(255,255,255,.04)"
+                : "0 40px 100px rgba(40,30,100,.2), inset 0 1px 0 rgba(255,255,255,.95)",
+              border: dark ? "1.5px solid #1c1c2c" : "1.5px solid rgba(255,255,255,.8)",
+            }}>
+              <div style={{
+                position:"absolute", top:13, left:"50%", transform:"translateX(-50%)",
+                width:124, height:36, background:"#000", borderRadius:20, zIndex:30,
+              }}/>
+
+              {screen === "quiz" && (
+                <div style={{
+                  position:"absolute", top:0, left:0, right:0,
+                  height:3, zIndex:40, background:t.progressBg,
+                }}>
+                  <div style={{
+                    height:"100%",
+                    width:`${progressPct}%`,
+                    background:`linear-gradient(90deg, ${t.accent} 0%, ${t.green} 100%)`,
+                    transition:"width .55s cubic-bezier(.4,0,.2,1)",
+                    borderRadius:"0 2px 2px 0",
+                  }}/>
+                </div>
+              )}
+
+              <div style={{ flex:1, display:"flex", flexDirection:"column", paddingTop:62, overflowY:"auto" }}>
+                {screen === "start" && (
+                  <div style={{
+                    flex:1, display:"flex", flexDirection:"column",
+                    padding:"16px 22px 44px",
+                    animation:"startIn .44s cubic-bezier(.4,0,.2,1)",
+                  }}>
+                    <div style={{display:"flex", justifyContent:"flex-end", marginBottom:32}}>
+                      <button
+                        onClick={() => setDark(d => !d)}
+                        style={{
+                          width:36, height:36, borderRadius:12,
+                          background:t.card, border:`1.5px solid ${t.border}`,
+                          display:"flex", alignItems:"center", justifyContent:"center",
+                        }}
+                      >
+                        {dark ? <Sun c={t.subStr}/> : <Moon c={t.subStr}/>}
+                      </button>
+                    </div>
+
+                    <div style={{display:"flex", justifyContent:"center", marginBottom:32}}>
+                      <div style={{position:"relative"}}>
+                        <div style={{
+                          position:"absolute", inset:-18,
+                          background:`radial-gradient(circle, ${t.accent}33 0%, transparent 70%)`,
+                          borderRadius:"50%",
+                          animation:"glowPulse 2.8s ease-in-out infinite",
+                        }}/>
+                        <div style={{
+                          position:"relative",
+                          width:72, height:72, borderRadius:22,
+                          background:`linear-gradient(135deg, ${t.accent}22 0%, ${t.accentBright}33 100%)`,
+                          border:`1.5px solid ${t.accent}44`,
+                          display:"flex", alignItems:"center", justifyContent:"center",
+                        }}>
+                          <FlaskIcon c={t.accent}/>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{
+                      background:t.card, borderRadius:24,
+                      border:`1.5px solid ${t.border}`,
+                      padding:"28px 24px",
+                      marginBottom:16,
+                      textAlign:"center",
+                    }}>
+                      <div style={{
+                        fontSize:11, fontWeight:700, letterSpacing:".7px",
+                        textTransform:"uppercase", color:t.subStr, marginBottom:12,
+                      }}>
+                        Тестирование
+                      </div>
+                      <div style={{
+                        fontSize:19, fontWeight:800, color:t.text,
+                        letterSpacing:"-.3px", lineHeight:1.32, marginBottom:20,
+                      }}>
+                        Биохимия физиологически активных веществ и эндокринной системы
+                      </div>
+
+                      <div style={{ height:1, background:t.border, margin:"0 0 20px" }}/>
+
+                      <div style={{
+                        fontSize:15, fontWeight:700, color:t.text,
+                        marginBottom:4,
+                      }}>
+                        Рахимов Равшанбек
+                      </div>
+                      <div style={{
+                        display:"inline-flex", alignItems:"center",
+                        background:t.accentSoft, border:`1px solid ${t.accent}40`,
+                        borderRadius:8, padding:"4px 12px",
+                        fontSize:12, fontWeight:700, color:t.accent,
+                        letterSpacing:".5px",
+                      }}>
+                        Группа 204-А
+                      </div>
+                    </div>
+
+                    <div style={{
+                      background:t.card, borderRadius:18,
+                      border:`1.5px solid ${t.border}`,
+                      padding:"6px 16px",
+                      marginBottom:16,
+                    }}>
+                      <input
+                        type="text"
+                        placeholder="Имя и фамилия"
+                        value={userName}
+                        onChange={e => setUserName(e.target.value)}
+                        style={{
+                          width:"100%", padding:"12px 0",
+                          background:"transparent", border:"none",
+                          fontSize:15.5, fontWeight:500,
+                          color:t.text, outline:"none",
+                          fontFamily:"inherit",
+                        }}
+                      />
+                    </div>
+
+                    <button
+                      onClick={() => userName.trim() && setScreen("quiz")}
+                      style={{
+                        width:"100%", padding:"17px",
+                        borderRadius:18, border:"none",
+                        background: userName.trim()
+                          ? `linear-gradient(135deg, ${t.accent} 0%, ${t.accentBright} 100%)`
+                          : t.card,
+                        borderWidth: userName.trim() ? 0 : 1.5,
+                        borderStyle:"solid",
+                        borderColor: t.border,
+                        color: userName.trim() ? "#fff" : t.muted,
+                        fontSize:16, fontWeight:700, letterSpacing:".1px",
+                        opacity: userName.trim() ? 1 : .45,
+                        display:"flex", alignItems:"center", justifyContent:"center", gap:10,
+                        marginTop:"auto",
+                        boxShadow: userName.trim() && dark ? `0 8px 32px ${t.accent}44` : "none",
+                        transition:"all .22s ease",
+                      }}
+                    >
+                      Начать тест
+                      <Arrow c={userName.trim() ? "#fff" : t.subStr}/>
+                    </button>
+                  </div>
+                )}
+
+                {screen === "finished" && (
+                  <div style={{
+                    flex:1, display:"flex", flexDirection:"column",
+                    padding:"16px 22px 40px",
+                    animation:"resultIn .38s cubic-bezier(.4,0,.2,1)",
+                  }}>
+                    <div style={{
+                      background:t.card, borderRadius:22,
+                      padding:"28px 22px 24px",
+                      border:`1.5px solid ${t.border}`,
+                      marginBottom:16,
+                      textAlign:"center",
+                    }}>
+                      <div style={{
+                        fontSize:11, fontWeight:700, letterSpacing:".7px",
+                        textTransform:"uppercase", color:t.subStr, marginBottom:14,
+                      }}>
+                        Тест завершён
+                      </div>
+
+                      {userName.trim() && (
+                        <div style={{
+                          fontSize:17, fontWeight:700, color:t.text,
+                          marginBottom:6, letterSpacing:"-.2px",
+                        }}>
+                          {userName.trim()}
+                        </div>
+                      )}
+
+                      <div style={{
+                        display:"inline-flex", alignItems:"baseline", gap:6,
+                        marginBottom:16,
+                      }}>
+                        <span style={{
+                          fontSize:72, fontWeight:900, letterSpacing:"-3px",
+                          background:`linear-gradient(135deg, ${t.accent}, ${t.accentBright})`,
+                          WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent",
+                          lineHeight:1,
+                        }}>
+                          {score}
+                        </span>
+                        <span style={{fontSize:22, fontWeight:700, color:t.subStr, letterSpacing:"-.5px"}}>
+                          / 100
+                        </span>
+                      </div>
+
+                      <div style={{
+                        fontSize:14.5, fontWeight:600, color:t.text,
+                        lineHeight:1.5, letterSpacing:"-.1px",
+                        padding:"0 8px",
+                      }}>
+                        {getPhrase(score)}
+                      </div>
+                    </div>
+
+                    <div style={{
+                      background:t.card, borderRadius:18,
+                      border:`1.5px solid ${t.border}`,
+                      padding:"18px 20px",
+                      marginBottom:16,
+                    }}>
+                      <div style={{
+                        display:"flex", justifyContent:"space-between",
+                        marginBottom:10,
+                      }}>
+                        <span style={{fontSize:12, fontWeight:700, color:t.subStr, textTransform:"uppercase", letterSpacing:".5px"}}>Результат</span>
+                        <span style={{fontSize:12, fontWeight:700, color:t.accent}}>{score}%</span>
+                      </div>
+                      <div style={{
+                        height:8, borderRadius:4,
+                        background:t.progressBg,
+                        overflow:"hidden",
+                      }}>
+                        <div style={{
+                          height:"100%",
+                          width:`${score}%`,
+                          background:`linear-gradient(90deg, ${t.accent} 0%, ${t.accentBright} 100%)`,
+                          borderRadius:4,
+                          transition:"width 1s cubic-bezier(.4,0,.2,1)",
+                        }}/>
+                      </div>
+                      <div style={{
+                        display:"flex", justifyContent:"space-between",
+                        marginTop:8,
+                      }}>
+                        <span style={{fontSize:11, color:t.muted}}>0</span>
+                        <span style={{fontSize:11, color:t.muted}}>100</span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={restart}
+                      style={{
+                        width:"100%", padding:"17px",
+                        borderRadius:18, border:"none",
+                        background:`linear-gradient(135deg, ${t.accent} 0%, ${t.accentBright} 100%)`,
+                        color:"#fff", fontSize:16, fontWeight:700, letterSpacing:".1px",
+                        display:"flex", alignItems:"center", justifyContent:"center", gap:10,
+                        marginTop:"auto",
+                      }}
+                    >
+                      <Repeat c="#fff"/>
+                      Пройти ещё раз
+                    </button>
+                  </div>
+                )}
+
+                {screen === "quiz" && (
+                  <>
+                    <div style={{padding:"10px 22px 20px"}}>
+                      <div style={{
+                        display:"flex", justifyContent:"space-between", alignItems:"center",
+                        marginBottom:18,
+                      }}>
+                        <div>
+                          <span style={{fontSize:22, fontWeight:800, color:t.text, letterSpacing:"-.5px"}}>
+                            {cur + 1}
+                          </span>
+                          <span style={{fontSize:14, fontWeight:500, color:t.subStr}}>
+                            {" "}/ {total}
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => setDark(d => !d)}
+                          style={{
+                            width:36, height:36, borderRadius:12,
+                            background:t.card, border:`1.5px solid ${t.border}`,
+                            display:"flex", alignItems:"center", justifyContent:"center",
+                          }}
+                        >
+                          {dark ? <Sun c={t.subStr}/> : <Moon c={t.subStr}/>}
+                        </button>
+                      </div>
+
+                      <div style={{display:"flex", gap:4, width:"100%"}}>
+                        {QUESTIONS.map((_, i) => {
+                          const isCurrent = i === cur;
+                          const isPast = i < cur;
+                          const color = isCurrent ? t.accent : isPast ? t.accentBright : t.track;
+                          return (
+                            <div key={i} style={{
+                              flex:1, height:4, borderRadius:2,
+                              background:color,
+                              transition:"background .35s cubic-bezier(.4,0,.2,1), transform .3s",
+                              transform: isCurrent ? "scaleY(1.5)" : "scaleY(1)",
+                              transformOrigin:"center",
+                            }}/>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div style={{padding:"4px 22px 18px", animation:slideAnim}}>
+                      <div style={{
+                        display:"inline-flex", alignItems:"center",
+                        background:t.card, border:`1.5px solid ${t.border}`,
+                        borderRadius:8, padding:"4px 10px",
+                        fontSize:11, fontWeight:600, color:t.subStr,
+                        letterSpacing:".6px", textTransform:"uppercase",
+                        marginBottom:14,
+                      }}>
+                        {q.type === "single" ? "один ответ" : "несколько ответов"}
+                      </div>
+                      <div style={{
+                        fontSize:21, fontWeight:700, color:t.text,
+                        lineHeight:1.38, letterSpacing:"-.3px",
+                      }}>
+                        {q.question}
+                      </div>
+                    </div>
+
+                    <div style={{
+                      padding:"0 20px", flex:1,
+                      display:"flex", flexDirection:"column", gap:9,
+                      animation:slideAnim,
+                    }}>
+                      {q.options.map((opt, i) => {
+                        const selected = sel.includes(i);
+                        return (
+                          <div
+                            key={`${cur}-${i}`}
+                            onClick={() => toggle(i)}
+                            style={{
+                              display:"flex", alignItems:"center", gap:13,
+                              padding:"15px 16px", borderRadius:16,
+                              border:`1.5px solid ${optBorder(i)}`,
+                              background:optBg(i),
+                              cursor:"pointer",
+                              transition:"background .2s ease, border-color .22s ease",
+                              animation:`fadeUp .34s cubic-bezier(.4,0,.2,1) ${i * .055}s both`,
+                            }}
+                          >
+                            <div style={{
+                              flexShrink:0, width:22, height:22,
+                              borderRadius:"50%",
+                              border:`1.5px solid ${selected ? t.accent : t.border}`,
+                              background: selected ? t.accent : "transparent",
+                              display:"flex", alignItems:"center", justifyContent:"center",
+                              transition:"all .2s ease",
+                            }}>
+                              {selected && <div style={{width:7, height:7, borderRadius:"50%", background:"#fff"}}/>}
+                            </div>
+
+                            <span style={{
+                              flex:1, fontSize:15.5, lineHeight:1.3,
+                              fontWeight: selected ? 600 : 440,
+                              color:t.text,
+                              transition:"font-weight .15s ease",
+                            }}>
+                              {opt}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div style={{padding:"16px 20px 38px", marginTop:"auto"}}>
+                      <button
+                        onClick={advance}
+                        style={{
+                          width:"100%", padding:"16.5px",
+                          borderRadius:18, border:"none",
+                          background: sel.length
+                            ? `linear-gradient(135deg, ${t.accent} 0%, ${t.accentBright} 100%)`
+                            : t.card,
+                          borderWidth: sel.length ? 0 : 1.5,
+                          borderStyle:"solid",
+                          borderColor: t.border,
+                          color: sel.length ? "#fff" : t.muted,
+                          fontSize:16, fontWeight:700, letterSpacing:".1px",
+                          opacity: sel.length ? 1 : .45,
+                          display:"flex", alignItems:"center", justifyContent:"center", gap:10,
+                          transition:"all .22s ease",
+                          animation: sel.length ? "popUp .26s cubic-bezier(.34,1.46,.64,1)" : undefined,
+                        }}
+                      >
+                        <span>{cur === total - 1 ? "Завершить тест" : "Следующий вопрос"}</span>
+                        <Arrow c={sel.length ? "#fff" : t.subStr}/>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
